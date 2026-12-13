@@ -43,7 +43,7 @@ ChorusLog est en phase d'essai et n'est pas en téléchargement libre. Chaque pe
 
 Cinq questions courtes. Vous recevrez une réponse par courriel.
 
-L'installation demande une connexion internet et quelques minutes, une seule fois. Les nouvelles versions sont ensuite proposées dans ChorusLog.
+L'installation demande une connexion internet et quelques minutes, une seule fois. Les mises à jour sont ensuite automatiques : ChorusLog les trouve seul, un clic suffit pour les installer.
 
 ## <img src="images/apple.svg" height="24" alt=""> ChorusLog pour Mac
 
