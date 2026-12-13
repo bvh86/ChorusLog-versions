@@ -561,6 +561,20 @@ document.addEventListener("visibilitychange", () => {  // la caméra est coupée
   if (document.hidden) arreterCamera(); else ouvrirScan();
 });
 
+/** Nouvelle page : cherchée à chaque retour, prise seule, mais jamais pendant un geste ni une transmission. */
+async function suivreVersion() {
+  const sw = navigator.serviceWorker;
+  let nouvelle = false;
+  const prendre = () => { if (nouvelle && !cours && !$("#accueil").hidden) location.reload(); };
+  if (sw.controller) sw.addEventListener("controllerchange", () => { nouvelle = true; prendre(); });  // sinon : première installation
+  const inscription = await sw.register("sw.js");
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) return;
+    prendre();
+    inscription.update().catch(() => {});
+  });
+}
+
 (async () => {
   poses = lireDouble();
   try {
@@ -583,5 +597,5 @@ document.addEventListener("visibilitychange", () => {  // la caméra est coupée
     $("#installer").hidden = false;
   }
   navigator.storage?.persist?.().catch(() => {});
-  navigator.serviceWorker?.register("sw.js").catch(() => {});
+  suivreVersion().catch(() => {});
 })();
