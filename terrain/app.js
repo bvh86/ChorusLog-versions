@@ -1,16 +1,18 @@
-/* ChorusLog terrain : poses et récupérations notées sur le téléphone, sans réseau, puis envoyées à ChorusLog.
+/* ChorusLog terrain : poses et récupérations notées sur le téléphone, sans réseau, puis transmises à ChorusLog, par
+   des QR montrés à la caméra de l'ordinateur (sans les photos) ou par un fichier.
    Règles : le brouillon est écrit dès l'ouverture d'un geste ; « enregistré » n'est dit qu'après relecture ; chaque
-   pose est écrite à deux endroits (IndexedDB, et double dans localStorage) ; rien n'est effacé sans demande, et chaque
-   envoi contient toutes les poses ; un manque (GPS, caméra, photo) n'empêche jamais d'enregistrer. */
+   pose est écrite à deux endroits (IndexedDB, et double dans localStorage) ; rien n'est effacé sans demande ; `recu` n'est
+   posé que par la confirmation de ChorusLog, et chaque fichier contient toutes les poses ; un manque (GPS, caméra, photo) n'empêche jamais d'enregistrer. */
 "use strict";
 
 const $ = (s) => document.querySelector(s);
-const ECRANS = ["accueil", "scan", "choix", "geste", "fiche", "carte"];
+const ECRANS = ["accueil", "scan", "choix", "geste", "fiche", "carte", "transmission"];
 const GPS_FAIBLE = 30;  // m : au-delà, ChorusLog l'écrit dans la note de la pose
 const LOIN = 150;  // m entre la pose et sa récupération : bon appareil ?
 const PHOTOS_JOURS = 60;  // les photos d'une pose finie ne sont renvoyées que pendant ce temps (poids du fichier)
 const DOUBLE = "choruslog-terrain.poses";
 
+let defile = 0;  // QR de la transmission
 let poses = [], parc = {};  // {code: nom}
 let cours = null;  // geste en cours = brouillon : {id, code, nom, sens, quand, lieu, fixe, note, photo, avant}
 let point = null, veille = null, gpsErreur = "";
@@ -84,6 +86,7 @@ const distance = (a, b) => {
 
 function montrer(ecran) {
   for (const e of ECRANS) $(`#${e}`).hidden = e !== ecran;
+  clearInterval(defile);
   scrollTo(0, 0);
 }
 
@@ -177,6 +180,10 @@ function recevoirQr(texte) {
     Object.assign(parc, Object.fromEntries(recus));
     transaction("readwrite", (_, __, divers) => { divers.put(parc, "parc"); }).catch(() => {});
     fermer(`Noms de ${recus.length} appareil${recus.length > 1 ? "s" : ""} reçus.`);
+    return true;
+  }
+  if (texte.startsWith("CHORUSLOG-RECU\n")) {
+    confirmerRecu(new Set(texte.split("\n").slice(1)));
     return true;
   }
   $("#etatScan").textContent = "Ce QR n'est pas une étiquette de ChorusLog.";
@@ -301,9 +308,9 @@ async function enregistrer() {
   const ouverte = poses.find((p) => p.id === g.avant);
   if (ouverte && geste.quand < ouverte.pose.quand) return avertir(`L'heure précède la pose du ${dateHeure(ouverte.pose.quand)}.`);
   const ecrire = [];
-  if (g.sens === "fin") ecrire.push(ouverte ? { ...ouverte, fin: geste, envoye: false } : { id: g.id, code: g.code, nom: g.nom, pose: null, fin: geste, envoye: false });
+  if (g.sens === "fin") ecrire.push(ouverte ? { ...ouverte, fin: geste, envoye: false, recu: false } : { id: g.id, code: g.code, nom: g.nom, pose: null, fin: geste, envoye: false });
   else {
-    if (ouverte) ecrire.push({ ...ouverte, fin: { quand: geste.quand, lat: null, lon: null, precision: null, note: "non notée, heure de la pose suivante" }, envoye: false });
+    if (ouverte) ecrire.push({ ...ouverte, fin: { quand: geste.quand, lat: null, lon: null, precision: null, note: "non notée, heure de la pose suivante" }, envoye: false, recu: false });
     ecrire.push({ id: g.id, code: g.code, nom: g.nom, pose: geste, fin: null, envoye: false });
   }
   const pose = ecrire.at(-1);
@@ -354,7 +361,7 @@ function dessinerAccueil() {
   const debut = (p) => (p.pose || p.fin).quand;
   const tri = [...poses].sort((a, b) => debut(b).localeCompare(debut(a)));
   const ligne = (p) => h("li", {}, h("button", { type: "button", onclick: () => ouvrirFiche(p) }, h("b", {}, nomDe(p)), h("small", {},
-    [enPlace(p) ? `posé le ${dateHeure(p.pose.quand)} · ${depuis(p.pose.quand)}` : `récupéré le ${dateHeure(p.fin.quand)}`, p.pose && p.pose.lat == null && "sans lieu"].filter(Boolean).join(" · "))));
+    [enPlace(p) ? `posé le ${dateHeure(p.pose.quand)} · ${depuis(p.pose.quand)}` : `récupéré le ${dateHeure(p.fin.quand)}`, p.pose && p.pose.lat == null && "sans lieu", !p.envoye && !p.recu && "à transmettre"].filter(Boolean).join(" · "))));
   const dehors = tri.filter(enPlace), finies = tri.filter((p) => !enPlace(p));
   $("#nbPoses").textContent = dehors.length || "";
   $("#poses").replaceChildren(...(dehors.length ? dehors.map(ligne) : [h("li", { className: "vide" }, "Aucun appareil posé")]));
@@ -373,16 +380,17 @@ async function ouvrirFiche(p) {
   $("#ficheRecuperer").hidden = !enPlace(p);
   $("#ficheRecuperer").onclick = () => ouvrirGeste(p);
   $("#ficheEffacer").onclick = async () => {
-    if (!confirm(`Effacer cette pose de « ${nomDe(p)} » ?${p.envoye ? " Déjà envoyée, elle restera dans ChorusLog." : " Elle n'a pas été envoyée à ChorusLog : elle serait perdue."}`)) return;
+    if (!confirm(`Effacer cette pose de « ${nomDe(p)} » ?${p.recu || p.envoye ? ` Déjà ${p.recu ? "reçue par ChorusLog" : "envoyée"}, elle y restera.${photos && !p.envoye ? " Sa photo, elle, serait perdue : envoyez d'abord un fichier." : ""}` : " Elle n'a pas été envoyée à ChorusLog : elle serait perdue."}`)) return;
     poses = poses.filter((x) => x.id !== p.id);
     doubler(poses);
     await transaction("readwrite", (magasin, photos) => { magasin.delete(p.id); photos.delete(`${p.id}-pose`); photos.delete(`${p.id}-fin`); }).catch(() => {});
     fermer("Pose effacée de ce téléphone.");
   };
+  let photos = 0;
   montrer("fiche");
   for (const sens of ["pose", "fin"]) {
     const jpeg = await transaction("readonly", (_, photos) => photos.get(`${p.id}-${sens}`)).catch(() => null);
-    if (jpeg) $("#fichePhotos").append(h("img", { src: `data:image/jpeg;base64,${jpeg}`, alt: sens === "pose" ? "Photo de la pose" : "Photo de la récupération" }));
+    if (jpeg && ++photos) $("#fichePhotos").append(h("img", { src: `data:image/jpeg;base64,${jpeg}`, alt: sens === "pose" ? "Photo de la pose" : "Photo de la récupération" }));
   }
 }
 
@@ -425,27 +433,68 @@ function ouvrirCarte() {
 
 // -- envoi ----------------------------------------------------------------------------------------------------
 
+const etape = (p) => p.id.slice(0, 8) + (p.fin ? "f" : "p");  // dans la confirmation : reçue posée, ou reçue récupérée
+
+/** Poses montrées à la caméra de l'ordinateur : JSON compressé, coupé en QR qui défilent, lus dans n'importe quel ordre. */
+async function transmettre() {
+  const attente = poses.filter((p) => !p.recu), choisies = attente.length ? attente : poses;  // tout est reçu : tout peut être remontré
+  let octets = new TextEncoder().encode(JSON.stringify({ format: "choruslog-terrain", version: 1, poses: choisies.map(({ envoye, recu, ...p }) => p) }));
+  if (window.CompressionStream) octets = new Uint8Array(await new Response(new Blob([octets]).stream().pipeThrough(new CompressionStream("deflate"))).arrayBuffer());
+  const empreinte = [...new Uint8Array(await crypto.subtle.digest("SHA-256", octets))].slice(0, 4).map((x) => x.toString(16).padStart(2, "0")).join("");
+  const texte = btoa(Array.from(octets, (x) => String.fromCharCode(x)).join("")), n = Math.ceil(texte.length / 200), pas = Math.ceil(texte.length / n);  // 200 : QR encore gros à l'écran
+  const images = Array.from({ length: n }, (_, i) => {
+    const qr = qrcode(0, "L");
+    qr.addData(`CHORUSLOG-ENVOI:${empreinte}:${i + 1}/${n}:${texte.slice(i * pas, (i + 1) * pas)}`);
+    qr.make();
+    return qr.createDataURL(6, 24);
+  });
+  let i = 0;
+  const suivante = () => { $("#qrEnvoi").src = images[i++ % n]; };
+  dire("");
+  montrer("transmission");
+  suivante();
+  if (n > 1) defile = setInterval(suivante, 400);
+  $("#etatTransmission").textContent = `${choisies.length} pose${choisies.length > 1 ? "s" : ""} ou récupération${choisies.length > 1 ? "s" : ""}${n > 1 ? `, en ${n} QR qui défilent` : ""}. Les photos passent par « Envoyer un fichier… ».`;
+}
+
+/** QR de confirmation montré par ChorusLog. Une pose récupérée depuis la transmission n'est pas confirmée. */
+async function confirmerRecu(etapes) {
+  const confirmees = poses.filter((p) => etapes.has(etape(p)));
+  poses = poses.map((p) => (confirmees.includes(p) ? { ...p, recu: true } : p));
+  doubler(poses);
+  await transaction("readwrite", (magasin) => { for (const p of poses) magasin.put(p); }).catch(() => {});
+  const n = confirmees.length;
+  fermer(n ? `Bien reçu par ChorusLog : ${n} pose${n > 1 ? "s" : ""} ou récupération${n > 1 ? "s" : ""}.` : "Cette confirmation ne concerne aucune pose de ce téléphone.");
+}
+
 let tourEnvoi = 0;
 
 async function preparerEnvoi() {
-  const moi = ++tourEnvoi, nouvelles = poses.filter((p) => !p.envoye);
-  $("#aEnvoyer").textContent = nouvelles.length ? `${nouvelles.length} pose${nouvelles.length > 1 ? "s" : ""} ou récupération${nouvelles.length > 1 ? "s" : ""} seulement sur ce téléphone. À envoyer dès que possible.`
-    : poses.length ? "Tout a été partagé. Chaque envoi contient toutes les poses : en cas de doute, renvoyez." : "Rien à envoyer.";
+  const moi = ++tourEnvoi, nouvelles = poses.filter((p) => !p.envoye && !p.recu);
+  $("#aEnvoyer").textContent = nouvelles.length ? `${nouvelles.length} pose${nouvelles.length > 1 ? "s" : ""} ou récupération${nouvelles.length > 1 ? "s" : ""} seulement sur ce téléphone. À transmettre dès que possible.`
+    : !poses.length ? "Rien à transmettre."
+    : poses.every((p) => p.recu) ? "Tout a été reçu par ChorusLog." : "Tout a été partagé, sans confirmation de ChorusLog : en cas de doute, recommencez.";
   $("#aEnvoyer").className = nouvelles.length ? "avis" : "discret";
-  $("#envoyer").className = nouvelles.length ? "principal" : "secondaire";
+  $("#transmettre").className = nouvelles.length ? "principal" : "secondaire";
+  $("#transmettre").disabled = !poses.length;
   $("#envoyer").disabled = true;
   if (!poses.length) return;
   const limite = new Date(Date.now() - PHOTOS_JOURS * 86400000).toISOString();
   const completes = [];
-  for (const { envoye, ...p } of poses) {
+  let restent = 0;  // photos jamais parties
+  for (const { envoye, recu, ...p } of poses) {
     const avecPhotos = !envoye || !p.fin || p.fin.quand > limite;
     for (const sens of ["pose", "fin"]) if (p[sens] && avecPhotos) {
       const photo = await transaction("readonly", (_, photos) => photos.get(`${p.id}-${sens}`)).catch(() => null);  // jamais d'envoi bloqué par une photo
-      if (photo) p[sens] = { ...p[sens], photo };
+      if (photo) { p[sens] = { ...p[sens], photo }; restent += !envoye; }
     }
     completes.push(p);
   }
   if (moi !== tourEnvoi) return;
+  if (restent && !nouvelles.length) {
+    $("#aEnvoyer").textContent = `Reçu par ChorusLog, sauf ${restent > 1 ? `${restent} photos` : "une photo"} : « Envoyer un fichier… ».`;
+    $("#aEnvoyer").className = "avis";
+  }
   const nom = `terrain_${local(new Date().toISOString()).replace("T", "_").replace(":", "h")}.txt`;  // .txt : accepté par tous les partages
   envoi = { partis: new Map(poses.map((p) => [p.id, JSON.stringify(p)])), fichier: new File([JSON.stringify({ format: "choruslog-terrain", version: 1, poses: completes })], nom, { type: "text/plain" }) };
   $("#envoyer").disabled = false;
@@ -479,6 +528,8 @@ $("#video").addEventListener("click", (e) => { e.target.play().then(() => { $("#
 $("#sansEtiquette").addEventListener("click", ouvrirChoix);
 $("#scanSans").addEventListener("click", ouvrirChoix);
 $("#voirCarte").addEventListener("click", ouvrirCarte);
+$("#transmettre").addEventListener("click", () => transmettre().catch(() => fermer("Transmission impossible : utilisez « Envoyer un fichier… ».")));
+$("#scanRecu").addEventListener("click", ouvrirScan);
 $("#envoyer").addEventListener("click", envoyer);
 $("#enregistrer").addEventListener("click", enregistrer);
 $("#prendrePhoto").addEventListener("click", () => $("#photo").click());

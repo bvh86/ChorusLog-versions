@@ -16,7 +16,7 @@
 </head>
 <body>
 <main id="accueil">
-  <h1>ChorusLog <span>terrain</span> <small>1.3</small></h1>
+  <h1>ChorusLog <span>terrain</span> <small>1.4</small></h1>
   <p id="installer" class="avis" hidden></p>
   <p id="message" class="avis bon" role="status" hidden></p>
   <button id="scanner" class="principal geant" type="button">Scanner l'étiquette</button>
@@ -29,7 +29,8 @@
   <section>
     <h2>Vers ChorusLog</h2>
     <p id="aEnvoyer" class="discret"></p>
-    <button id="envoyer" class="secondaire" type="button" disabled>Envoyer…</button>
+    <button id="transmettre" class="secondaire" type="button" disabled>Transmettre à ChorusLog</button>
+    <button id="envoyer" class="secondaire" type="button" disabled>Envoyer un fichier…</button>
   </section>
   <section id="finies" hidden>
     <h2>Récupérés</h2>
@@ -89,7 +90,17 @@
   <p id="etatCarte" class="discret" role="status"></p>
 </main>
 
+<main id="transmission" hidden>
+  <header><h1>Vers ChorusLog</h1><button type="button" data-retour>Retour</button></header>
+  <p>Sur l'ordinateur : Terrain › Sur le terrain › « Recevoir du téléphone… », puis montrez cet écran à sa caméra, à 20 ou 30 cm.</p>
+  <img id="qrEnvoi" alt="QR à montrer à l'ordinateur">
+  <p id="etatTransmission" class="discret"></p>
+  <button id="scanRecu" class="principal" type="button">Scanner la confirmation</button>
+  <p class="discret">ChorusLog affiche un QR quand il a tout reçu. Sans lui, rien n'est perdu : ce téléphone garde ses poses et les proposera de nouveau.</p>
+</main>
+
 <script src="jsQR.js"></script>
+<script src="qrcode.js"></script>
 <script src="leaflet/leaflet.js"></script>
 <script src="app.js"></script>
 </body>
