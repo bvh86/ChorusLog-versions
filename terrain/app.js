@@ -92,10 +92,11 @@ function montrer(ecran) {
 
 let effacement = 0;
 
-/** Message de l'accueil : disparaît seul, sauf une alerte (`reste`). */
-function dire(texte, reste = false) {
+/** Message de l'accueil : « bon » (vert) disparaît seul ; « attention » (orange) et « erreur » (rouge) restent. */
+function dire(texte, niveau = "bon") {
   clearTimeout(effacement);
-  if (texte && !reste) effacement = setTimeout(dire, 6000, "");
+  $("#message").className = `avis ${niveau}`;
+  if (texte && niveau === "bon") effacement = setTimeout(dire, 6000, "");
   $("#message").textContent = texte;
   $("#message").hidden = !texte;
 }
@@ -298,6 +299,7 @@ async function recevoirPhoto(fichier) {
     c.getContext("2d").drawImage(image, 0, 0, c.width, c.height);
     moi.photo = c.toDataURL("image/jpeg", 0.8).split(",")[1];
   } catch {
+    $("#alerte").className = "avis attention";
     $("#alerte").textContent = "Photo illisible : vous pouvez enregistrer sans elle.";
     $("#alerte").hidden = false;
   } finally { URL.revokeObjectURL(adresse); }
@@ -308,10 +310,10 @@ async function recevoirPhoto(fichier) {
 
 async function enregistrer() {
   const alerte = $("#alerte"), g = cours;
-  const avertir = (texte) => { alerte.textContent = texte; alerte.hidden = false; alerte.scrollIntoView({ block: "center" }); };
+  const avertir = (texte, niveau = "erreur") => { alerte.className = `avis ${niveau}`; alerte.textContent = texte; alerte.hidden = false; alerte.scrollIntoView({ block: "center" }); };
   if (!g.lieu && g.sens === "pose" && !g.sansLieu) {
     g.sansLieu = true;
-    return avertir("Pas encore de position. Attendez, touchez la carte, ou appuyez de nouveau pour enregistrer sans lieu.");
+    return avertir("Pas encore de position. Attendez, touchez la carte, ou appuyez de nouveau pour enregistrer sans lieu.", "attention");
   }
   const geste = { quand: g.quand, lat: g.lieu?.lat ?? null, lon: g.lieu?.lon ?? null, precision: g.lieu?.precision ?? null, note: g.note.trim() };
   const ouverte = poses.find((p) => p.id === g.avant);
@@ -341,17 +343,17 @@ async function enregistrer() {
     poses = suite;
     reserve = ` ${g.photo ? "La photo n'a pas pu être gardée. " : ""}Envoyez-la dès que possible : la mémoire du téléphone répond mal.`;
   } finally { $("#enregistrer").disabled = false; }
-  fermer(`${nomDe(g)} : ${g.sens === "pose" ? "pose enregistrée" : "récupération enregistrée"}${g.lieu || g.sens === "fin" ? "" : ", sans lieu"}.${reserve}`, !!reserve);
+  fermer(`${nomDe(g)} : ${g.sens === "pose" ? "pose enregistrée" : "récupération enregistrée"}${g.lieu || g.sens === "fin" ? "" : ", sans lieu"}.${reserve}`, reserve ? "attention" : "bon");
 }
 
 /** Retour à l'accueil ; un geste abandonné l'est vraiment. */
-function fermer(texte = "", reste = false) {
+function fermer(texte = "", niveau = "bon") {
   arreterCamera();
   arreterGps();
   if (cours) { cours = null; garderBrouillon(); }
   montrer("accueil");
   dessinerAccueil();
-  dire(texte, reste);
+  dire(texte, niveau);
 }
 
 // -- accueil, fiche d'une pose, carte -------------------------------------------------------------------------
@@ -477,7 +479,7 @@ async function confirmerRecu(etapes) {
   doubler(poses);
   await transaction("readwrite", (magasin) => { for (const p of poses) magasin.put(p); }).catch(() => {});
   const n = confirmees.length;
-  fermer(n ? `Bien reçu par ChorusLog : ${n} pose${n > 1 ? "s" : ""} ou récupération${n > 1 ? "s" : ""}.` : "Cette confirmation ne concerne aucune pose de ce téléphone.");
+  fermer(n ? `Bien reçu par ChorusLog : ${n} pose${n > 1 ? "s" : ""} ou récupération${n > 1 ? "s" : ""}.` : "Cette confirmation ne concerne aucune pose de ce téléphone.", n ? "bon" : "attention");
 }
 
 let tourEnvoi = 0;
@@ -524,7 +526,7 @@ async function envoyer() {
       setTimeout(() => { URL.revokeObjectURL(lien.href); lien.remove(); }, 60000);
     }
   } catch (e) {
-    if (e.name !== "AbortError") dire("Envoi impossible. Réessayez.", true);
+    if (e.name !== "AbortError") dire("Envoi impossible. Réessayez.", "erreur");
     return;
   }
   poses = poses.map((p) => (partis.get(p.id) === JSON.stringify(p) ? { ...p, envoye: true } : p));  // rien de changé depuis
@@ -541,7 +543,7 @@ $("#video").addEventListener("click", (e) => { e.target.play().then(() => { $("#
 $("#sansEtiquette").addEventListener("click", ouvrirChoix);
 $("#scanSans").addEventListener("click", ouvrirChoix);
 $("#voirCarte").addEventListener("click", ouvrirCarte);
-$("#transmettre").addEventListener("click", () => transmettre().catch(() => fermer("Transmission impossible : utilisez « Envoyer un fichier… ».", true)));
+$("#transmettre").addEventListener("click", () => transmettre().catch(() => fermer("Transmission impossible : utilisez « Envoyer un fichier… ».", "erreur")));
 $("#scanRecu").addEventListener("click", ouvrirScan);
 $("#envoyer").addEventListener("click", envoyer);
 $("#enregistrer").addEventListener("click", enregistrer);
@@ -589,7 +591,7 @@ async function suivreVersion() {
     if (!doubler(poses)) {
       $("#scanner").disabled = $("#sansEtiquette").disabled = true;
       dessinerAccueil();
-      return dire("Le stockage de ce téléphone est inaccessible (navigation privée ?) : rien ne peut être enregistré.", true);
+      return dire("Le stockage de ce téléphone est inaccessible (navigation privée ?) : rien ne peut être enregistré.", "erreur");
     }
   }
   dessinerAccueil();

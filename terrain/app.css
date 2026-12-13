@@ -1,5 +1,5 @@
-:root{color-scheme:light dark;--fond:#f2f2f0;--carte:#fff;--texte:#1b1f1d;--doux:#5b645f;--trait:#cfd4d0;--vert:#2d6a4f;--sur-vert:#fff;--bleu:#1d4f86;--sur-bleu:#fff;--alerte:#9a3412}
-@media (prefers-color-scheme:dark){:root{--fond:#0c0f0e;--carte:#1b201e;--texte:#edf2ee;--doux:#a9b5ad;--trait:#3a463f;--vert:#5fae8b;--sur-vert:#08130d;--bleu:#93c1f2;--sur-bleu:#0b1c30;--alerte:#fdba74}}
+:root{color-scheme:light dark;--fond:#f2f2f0;--carte:#fff;--texte:#1b1f1d;--doux:#5b645f;--trait:#cfd4d0;--vert:#2d6a4f;--sur-vert:#fff;--bleu:#1d4f86;--sur-bleu:#fff;--alerte:#9a4a00;--bon-fond:#e2f4e6;--bon:#1e8e3e;--bon-encre:#14602b;--att-fond:#fff0db;--att:#f57c00;--att-encre:#7a3e00;--err-fond:#fde7e6;--err:#d93025;--err-encre:#a3160d}
+@media (prefers-color-scheme:dark){:root{--fond:#0c0f0e;--carte:#1b201e;--texte:#edf2ee;--doux:#a9b5ad;--trait:#3a463f;--vert:#5fae8b;--sur-vert:#08130d;--bleu:#93c1f2;--sur-bleu:#0b1c30;--alerte:#fdba74;--bon-fond:#12301b;--bon:#34a853;--bon-encre:#a8e6b8;--att-fond:#3a2504;--att:#fb8c00;--att-encre:#ffd08a;--err-fond:#3d1512;--err:#ea4335;--err-encre:#ffb4ab}}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 body{margin:0;background:var(--fond);color:var(--texte);font:17px/1.45 system-ui,sans-serif;-webkit-text-size-adjust:100%}
@@ -44,10 +44,10 @@ video{width:100%;height:100%;object-fit:cover}
 [data-sens=fin] .etiquette,[data-sens=fin] .principal{background:var(--bleu);color:var(--sur-bleu)}
 .gps{font-variant-numeric:tabular-nums}
 .gps[data-etat=bon]{color:var(--vert)}
-.gps[data-etat=faible],.alerte{color:var(--alerte)}
-.alerte{font-weight:600}
-.avis{padding:.75rem .9rem;border:1px solid var(--trait);border-left:5px solid var(--alerte);border-radius:10px;background:var(--carte)}
-.avis.bon{border-left-color:var(--vert)}
+.gps[data-etat=faible]{color:var(--alerte)}
+.avis{padding:.75rem .9rem;border:1px solid var(--att);border-left-width:6px;border-radius:10px;background:var(--att-fond);color:var(--att-encre);font-weight:600}
+.avis.bon{border-color:var(--bon);background:var(--bon-fond);color:var(--bon-encre)}
+.avis.erreur{border-color:var(--err);background:var(--err-fond);color:var(--err-encre)}
 #qrEnvoi{display:block;width:calc(100% + 1.4rem);margin:0 -.7rem;background:#fff;border-radius:10px;image-rendering:pixelated}
 #apercu,#fichePhotos img{display:block;width:100%;margin-top:.8rem;border-radius:10px}
 dl{margin:0 0 1rem;padding:.4rem .9rem;background:var(--carte);border:1px solid var(--trait);border-radius:10px}
