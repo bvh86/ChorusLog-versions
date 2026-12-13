@@ -38,30 +38,29 @@
 </main>
 
 <main id="scan" hidden>
-  <h1>Viser l'étiquette</h1>
+  <header><h1>Viser l'étiquette</h1><button type="button" data-retour>Annuler</button></header>
   <div class="cadre"><video id="video" autoplay playsinline muted></video><div id="mire" aria-hidden="true"></div></div>
   <p id="etatScan" role="status">Le QR dans le carré, à 10 ou 15 cm, sans bouger.</p>
   <button id="scanSans" class="secondaire" type="button">Illisible : choisir dans la liste…</button>
-  <button class="lien" type="button" data-retour>Annuler</button>
 </main>
 
 <main id="choix" hidden>
-  <h1>Quel appareil ?</h1>
+  <header><h1>Quel appareil ?</h1><button type="button" data-retour>Annuler</button></header>
   <form id="saisie">
     <label for="nom">Nom, ou code écrit sur l'étiquette</label>
     <div class="ligne"><input id="nom" maxlength="120" autocomplete="off" required><button class="secondaire" type="submit">OK</button></div>
   </form>
   <ul id="connus" class="liste boutons"></ul>
-  <button class="lien" type="button" data-retour>Annuler</button>
 </main>
 
 <main id="geste" hidden>
-  <p id="sens" class="etiquette"></p>
+  <header><p id="sens" class="etiquette"></p><button type="button" data-retour>Annuler</button></header>
   <h1 id="appareil"></h1>
   <p id="contexte" class="discret"></p>
   <p id="gps" class="gps" role="status"></p>
   <button id="enregistrer" class="principal geant" type="button"></button>
   <p id="alerte" class="alerte" role="alert" hidden></p>
+  <button id="inverser" class="lien" type="button"></button>
   <div id="zoneCarte">
     <div id="carteGeste" class="plan"></div>
     <p class="discret">Lieu faux ? Touchez la carte au bon endroit.</p>
@@ -74,24 +73,20 @@
   <input id="photo" type="file" accept="image/*" capture="environment" hidden>
   <img id="apercu" alt="Photo prise" hidden>
   <button id="prendrePhoto" class="secondaire" type="button">Ajouter une photo</button>
-  <button id="inverser" class="lien" type="button"></button>
-  <button class="lien" type="button" data-retour>Annuler</button>
 </main>
 
 <main id="fiche" hidden>
-  <h1 id="ficheNom"></h1>
+  <header><h1 id="ficheNom"></h1><button type="button" data-retour>Retour</button></header>
   <dl id="ficheDetail"></dl>
   <div id="fichePhotos"></div>
   <button id="ficheRecuperer" class="principal" type="button">Récupérer</button>
   <button id="ficheEffacer" class="lien" type="button">Effacer de ce téléphone…</button>
-  <button class="lien" type="button" data-retour>Retour</button>
 </main>
 
 <main id="carte" hidden>
-  <h1>Appareils posés</h1>
+  <header><h1>Appareils posés</h1><button type="button" data-retour>Retour</button></header>
   <div id="cartePoses" class="plan grand"></div>
   <p id="etatCarte" class="discret" role="status"></p>
-  <button class="lien" type="button" data-retour>Retour</button>
 </main>
 
 <script src="jsQR.js"></script>
