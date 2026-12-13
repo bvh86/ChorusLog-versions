@@ -1,6 +1,6 @@
 <p align="center"><img src="images/icone.png" width="96" alt=""></p>
 <h1 align="center">ChorusLog</h1>
-<p align="center"><b>Reconnaître les oiseaux dans vos enregistrements, sur votre propre ordinateur.</b></p>
+<p align="center"><b>Reconnaître les oiseaux dans vos enregistrements, sur votre propre ordinateur.</b><br>Une application de Benoît Van Hecke</p>
 
 Vous laissez un enregistreur dehors une nuit, une semaine, un mois. ChorusLog écoute tout, propose les espèces entendues avec [BirdNET](https://birdnet.cornell.edu/), et vous aide à les vérifier.
 
@@ -85,6 +85,7 @@ La copie FLAC pèse environ la moitié du WAV. Une nuit de 10 heures en mono (48
 
 ## À savoir
 
+- ChorusLog est conçu par Benoît Van Hecke. © 2026, tous droits réservés : merci de ne pas redistribuer l'application.
 - Les identifications sont des **propositions** : elles peuvent être fausses et doivent être vérifiées.
 - Les modèles BirdNET (Cornell Lab of Ornithology et Université technique de Chemnitz) sont sous licence [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/deed.fr) : **usage non commercial**.
 - Sortent de votre ordinateur seulement : la position et la date pour la météo, les communes recherchées, les fonds de carte et la recherche de mises à jour.
