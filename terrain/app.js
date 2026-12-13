@@ -151,6 +151,7 @@ async function ouvrirScan() {
 }
 
 const toile = document.createElement("canvas");
+let moitie = false;  // une fois sur deux, image réduite de moitié : un QR flou n'est lu qu'ainsi
 
 /** Le carré du centre, aux pixels de la caméra : une étiquette de 10 mm n'en couvre qu'une centaine. */
 function lireImage(moi) {
@@ -159,10 +160,13 @@ function lireImage(moi) {
   if (petit) {
     const cote = Math.min(1000, Math.round(petit * 0.6));
     $("#mire").style.width = `${100 * cote / petit}%`;
-    toile.width = toile.height = cote;
+    moitie = !moitie;
+    const lue = moitie ? cote >> 1 : cote;
+    toile.width = toile.height = lue;
     const dessin = toile.getContext("2d", { willReadFrequently: true });
-    dessin.drawImage(video, (video.videoWidth - cote) / 2, (video.videoHeight - cote) / 2, cote, cote, 0, 0, cote, cote);
-    const lu = jsQR(dessin.getImageData(0, 0, cote, cote).data, cote, cote, { inversionAttempts: "dontInvert" })?.data;
+    dessin.drawImage(video, (video.videoWidth - cote) / 2, (video.videoHeight - cote) / 2, cote, cote, 0, 0, lue, lue);
+    let lu;
+    try { lu = jsQR(dessin.getImageData(0, 0, lue, lue).data, lue, lue, { inversionAttempts: "dontInvert" })?.data; } catch { /* image suivante */ }
     if (lu && recevoirQr(lu)) return;
   }
   setTimeout(() => lireImage(moi), 100);
@@ -435,26 +439,30 @@ function ouvrirCarte() {
 
 const etape = (p) => p.id.slice(0, 8) + (p.fin ? "f" : "p");  // dans la confirmation : reçue posée, ou reçue récupérée
 
-/** Poses montrées à la caméra de l'ordinateur : JSON compressé, coupé en QR qui défilent, lus dans n'importe quel ordre. */
+const bref = (g) => g && [g.quand.slice(0, 19), g.lat == null ? null : +g.lat.toFixed(5), g.lon == null ? null : +g.lon.toFixed(5), g.precision, g.note];
+
+/** Poses montrées à la caméra de l'ordinateur : liste compressée, coupée en QR qui défilent, lus dans n'importe quel
+ *  ordre. Une caméra de portable voit flou de près : des carrés gros (33 par côté), quitte à montrer plus de QR.
+ *  Chaque QR, en octets : 0xC1, 4 de SHA-256 du tout, numéro, nombre, morceau. */
 async function transmettre() {
   const attente = poses.filter((p) => !p.recu), choisies = attente.length ? attente : poses;  // tout est reçu : tout peut être remontré
-  let octets = new TextEncoder().encode(JSON.stringify({ format: "choruslog-terrain", version: 1, poses: choisies.map(({ envoye, recu, ...p }) => p) }));
+  let octets = new TextEncoder().encode(JSON.stringify(choisies.map((p) => [p.id, p.code, p.nom, bref(p.pose), bref(p.fin)])));
   if (window.CompressionStream) octets = new Uint8Array(await new Response(new Blob([octets]).stream().pipeThrough(new CompressionStream("deflate"))).arrayBuffer());
-  const empreinte = [...new Uint8Array(await crypto.subtle.digest("SHA-256", octets))].slice(0, 4).map((x) => x.toString(16).padStart(2, "0")).join("");
-  const texte = btoa(Array.from(octets, (x) => String.fromCharCode(x)).join("")), n = Math.ceil(texte.length / 200), pas = Math.ceil(texte.length / n);  // 200 : QR encore gros à l'écran
+  const somme = new Uint8Array(await crypto.subtle.digest("SHA-256", octets)).slice(0, 4), n = Math.ceil(octets.length / 70), pas = Math.ceil(octets.length / n);
+  if (n > 255) throw new Error("trop de poses pour des QR");
   const images = Array.from({ length: n }, (_, i) => {
     const qr = qrcode(0, "L");
-    qr.addData(`CHORUSLOG-ENVOI:${empreinte}:${i + 1}/${n}:${texte.slice(i * pas, (i + 1) * pas)}`);
+    qr.addData(Array.from([0xC1, ...somme, i + 1, n, ...octets.slice(i * pas, (i + 1) * pas)], (x) => String.fromCharCode(x)).join(""));
     qr.make();
-    return qr.createDataURL(6, 24);
+    return qr.createDataURL(8, 24);
   });
   let i = 0;
   const suivante = () => { $("#qrEnvoi").src = images[i++ % n]; };
   dire("");
   montrer("transmission");
   suivante();
-  if (n > 1) defile = setInterval(suivante, 400);
-  $("#etatTransmission").textContent = `${choisies.length} pose${choisies.length > 1 ? "s" : ""} ou récupération${choisies.length > 1 ? "s" : ""}${n > 1 ? `, en ${n} QR qui défilent` : ""}. Les photos passent par « Envoyer un fichier… ».`;
+  if (n > 1) defile = setInterval(suivante, 500);
+  $("#etatTransmission").textContent = `${choisies.length} pose${choisies.length > 1 ? "s" : ""} ou récupération${choisies.length > 1 ? "s" : ""}${n > 1 ? `, en ${n} QR : il est normal que l'image change` : ""}. Les photos passent par «\u00a0Envoyer un fichier…\u00a0».`;
 }
 
 /** QR de confirmation montré par ChorusLog. Une pose récupérée depuis la transmission n'est pas confirmée. */
