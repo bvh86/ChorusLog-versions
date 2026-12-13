@@ -6,6 +6,7 @@ body{margin:0;background:var(--fond);color:var(--texte);font:17px/1.45 system-ui
 main{max-width:34rem;margin:0 auto;padding:calc(1rem + env(safe-area-inset-top)) 1rem calc(2rem + env(safe-area-inset-bottom))}
 h1{margin:.25rem 0 1rem;font-size:1.5rem;overflow-wrap:anywhere}
 h1 span{color:var(--vert)}
+h1 small{color:var(--doux);font-size:.95rem;font-weight:500}
 header{display:flex;align-items:center;justify-content:space-between;gap:1rem;margin-bottom:.8rem;position:sticky;top:0;z-index:2;padding:calc(.4rem + env(safe-area-inset-top)) 0 .4rem;margin-top:calc(-1*env(safe-area-inset-top));background:var(--fond)}
 header h1{margin:0}
 header button{flex:none;width:auto;min-height:44px;background:var(--carte);color:var(--texte);border-color:var(--trait)}
