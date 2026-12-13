@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2d6a4f">
+<meta name="robots" content="noindex, nofollow">
+<meta name="apple-mobile-web-app-title" content="ChorusLog terrain">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob: https://tile.openstreetmap.org https://server.arcgisonline.com; style-src 'self' 'unsafe-inline'">
+<title>ChorusLog terrain</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icone-180.png">
+<link rel="icon" href="icone-180.png">
+<link rel="stylesheet" href="leaflet/leaflet.css">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<main id="accueil">
+  <h1>ChorusLog <span>terrain</span></h1>
+  <p id="installer" class="avis" hidden></p>
+  <p id="message" class="avis bon" role="status" hidden></p>
+  <button id="scanner" class="principal geant" type="button">Scanner l'étiquette</button>
+  <button id="sansEtiquette" class="secondaire" type="button">Sans étiquette…</button>
+  <section>
+    <h2>Sur le terrain <span id="nbPoses"></span></h2>
+    <ul id="poses" class="liste"></ul>
+    <button id="voirCarte" class="secondaire" type="button">Carte</button>
+  </section>
+  <section>
+    <h2>Vers ChorusLog</h2>
+    <p id="aEnvoyer" class="discret"></p>
+    <button id="envoyer" class="secondaire" type="button" disabled>Envoyer…</button>
+  </section>
+  <section id="finies" hidden>
+    <h2>Récupérés</h2>
+    <ul id="recuperes" class="liste"></ul>
+  </section>
+</main>
+
+<main id="scan" hidden>
+  <h1>Viser l'étiquette</h1>
+  <div class="cadre"><video id="video" autoplay playsinline muted></video><div id="mire" aria-hidden="true"></div></div>
+  <p id="etatScan" role="status">Le QR dans le carré, à 10 ou 15 cm, sans bouger.</p>
+  <button id="scanSans" class="secondaire" type="button">Illisible : choisir dans la liste…</button>
+  <button class="lien" type="button" data-retour>Annuler</button>
+</main>
+
+<main id="choix" hidden>
+  <h1>Quel appareil ?</h1>
+  <form id="saisie">
+    <label for="nom">Nom, ou code écrit sur l'étiquette</label>
+    <div class="ligne"><input id="nom" maxlength="120" autocomplete="off" required><button class="secondaire" type="submit">OK</button></div>
+  </form>
+  <ul id="connus" class="liste boutons"></ul>
+  <button class="lien" type="button" data-retour>Annuler</button>
+</main>
+
+<main id="geste" hidden>
+  <p id="sens" class="etiquette"></p>
+  <h1 id="appareil"></h1>
+  <p id="contexte" class="discret"></p>
+  <p id="gps" class="gps" role="status"></p>
+  <button id="enregistrer" class="principal geant" type="button"></button>
+  <p id="alerte" class="alerte" role="alert" hidden></p>
+  <div id="zoneCarte">
+    <div id="carteGeste" class="plan"></div>
+    <p class="discret">Lieu faux ? Touchez la carte au bon endroit.</p>
+    <button id="reprendreGps" class="lien" type="button" hidden>Reprendre ma position</button>
+  </div>
+  <label for="quand">Date et heure</label>
+  <input id="quand" type="datetime-local">
+  <label for="note">Note</label>
+  <textarea id="note" rows="2" maxlength="2000"></textarea>
+  <input id="photo" type="file" accept="image/*" capture="environment" hidden>
+  <img id="apercu" alt="Photo prise" hidden>
+  <button id="prendrePhoto" class="secondaire" type="button">Ajouter une photo</button>
+  <button id="inverser" class="lien" type="button"></button>
+  <button class="lien" type="button" data-retour>Annuler</button>
+</main>
+
+<main id="fiche" hidden>
+  <h1 id="ficheNom"></h1>
+  <dl id="ficheDetail"></dl>
+  <div id="fichePhotos"></div>
+  <button id="ficheRecuperer" class="principal" type="button">Récupérer</button>
+  <button id="ficheEffacer" class="lien" type="button">Effacer de ce téléphone…</button>
+  <button class="lien" type="button" data-retour>Retour</button>
+</main>
+
+<main id="carte" hidden>
+  <h1>Appareils posés</h1>
+  <div id="cartePoses" class="plan grand"></div>
+  <p id="etatCarte" class="discret" role="status"></p>
+  <button class="lien" type="button" data-retour>Retour</button>
+</main>
+
+<script src="jsQR.js"></script>
+<script src="leaflet/leaflet.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

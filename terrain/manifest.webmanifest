@@ -1,0 +1,11 @@
+{
+  "name": "ChorusLog terrain",
+  "short_name": "ChorusLog terrain",
+  "lang": "fr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f2f2f0",
+  "theme_color": "#2d6a4f",
+  "icons": [{ "src": "icone-180.png", "sizes": "180x180", "type": "image/png" }]
+}
