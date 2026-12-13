@@ -75,6 +75,8 @@ const garderBrouillon = () => transaction("readwrite", (_, __, divers) => { if (
 const deux = (n) => String(n).padStart(2, "0");
 const local = (iso) => { const d = new Date(iso); return `${d.getFullYear()}-${deux(d.getMonth() + 1)}-${deux(d.getDate())}T${deux(d.getHours())}:${deux(d.getMinutes())}`; };
 const dateHeure = (iso) => new Date(iso).toLocaleString("fr-FR", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" });
+const dateCourte = (iso) => new Date(iso).toLocaleString("fr-FR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit", ...(new Date(iso).getFullYear() === new Date().getFullYear() ? {} : { year: "2-digit" }) });
+const jours = (iso) => { const t = Math.max(0, Date.now() - new Date(iso)); return t < 3600000 ? "< 1 h" : t < 86400000 ? `${Math.floor(t / 3600000)} h` : `${Math.floor(t / 86400000)} j`; };
 const depuis = (iso) => { const j = Math.floor((Date.now() - new Date(iso)) / 86400000); return j < 1 ? "moins d'un jour" : j === 1 ? "1 jour" : `${j} jours`; };
 const nomDe = (a) => a.nom || parc[a.code] || a.code;
 const meme = (a, b) => (a.code && a.code === b.code) || nomDe(a).toLowerCase() === nomDe(b).toLowerCase();
@@ -372,7 +374,7 @@ function dessinerAccueil() {
   const debut = (p) => (p.pose || p.fin).quand;
   const tri = [...poses].sort((a, b) => debut(b).localeCompare(debut(a)));
   const ligne = (p) => h("li", {}, h("button", { type: "button", onclick: () => ouvrirFiche(p) }, h("b", {}, nomDe(p)), h("small", {},
-    [enPlace(p) ? `posé le ${dateHeure(p.pose.quand)} · ${depuis(p.pose.quand)}` : `récupéré le ${dateHeure(p.fin.quand)}`, p.pose && p.pose.lat == null && "sans lieu", !p.envoye && !p.recu && "à transmettre"].filter(Boolean).join(" · "))));
+    [enPlace(p) ? `${dateCourte(p.pose.quand)} · ${jours(p.pose.quand)}` : dateCourte(p.fin.quand), p.pose && p.pose.lat == null && "sans lieu", !p.envoye && !p.recu && "à transmettre"].filter(Boolean).join(" · "))));
   const dehors = tri.filter(enPlace), finies = tri.filter((p) => !enPlace(p));
   $("#nbPoses").textContent = dehors.length || "";
   $("#poses").replaceChildren(...(dehors.length ? dehors.map(ligne) : [h("li", { className: "vide" }, "Aucun appareil posé")]));

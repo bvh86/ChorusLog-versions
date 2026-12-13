@@ -1,6 +1,6 @@
 /* Hors réseau : tous les fichiers sont gardés à l'installation. VERSION = empreinte des fichiers, vérifiée par
    essais/test_telephone.py (une page modifiée sans changer VERSION ne serait jamais reçue par les téléphones). */
-const VERSION = "terrain-1666f610bf74";
+const VERSION = "terrain-995c20149b0f";
 const FICHIERS = ["./", "index.html", "app.css", "app.js", "jsQR.js", "qrcode.js", "leaflet/leaflet.js", "leaflet/leaflet.css", "manifest.webmanifest", "icone-180.png"];
 
 self.addEventListener("install", (e) => e.waitUntil(
