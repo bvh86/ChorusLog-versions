@@ -47,7 +47,7 @@ L'installation demande une connexion internet et quelques minutes, une seule foi
 
 ## <img src="images/apple.svg" height="24" alt=""> ChorusLog pour Mac
 
-**Disponible en essai, [sur demande](https://docs.google.com/forms/d/e/1FAIpQLSebUff1PF7ij_jpUe4aSJ7iKkuW9LdA3Cz-qzQHkf6SQb9smg/viewform).**
+**Disponible en essai.**
 
 **Il vous faut** un Mac à puce Apple (M1 ou plus récent), avec macOS 14 ou plus récent, et 3 Go libres.
 
