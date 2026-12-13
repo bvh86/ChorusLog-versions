@@ -39,11 +39,15 @@ L'analyse ne modifie pas vos WAV. ChorusLog travaille sur une **copie au format 
 
 ChorusLog est en phase d'essai et n'est pas en téléchargement libre. Chaque personne qui participe aux essais reçoit **une copie préparée à son nom**, avec son propre code. Merci de ne pas la transmettre.
 
+### [Demander une copie](https://docs.google.com/forms/d/e/1FAIpQLSebUff1PF7ij_jpUe4aSJ7iKkuW9LdA3Cz-qzQHkf6SQb9smg/viewform)
+
+Cinq questions courtes. Vous recevrez une réponse par courriel.
+
 L'installation demande une connexion internet et quelques minutes, une seule fois. Les nouvelles versions sont ensuite proposées dans ChorusLog.
 
 ## <img src="images/apple.svg" height="24" alt=""> ChorusLog pour Mac
 
-**Disponible en essai, sur demande.**
+**Disponible en essai, [sur demande](https://docs.google.com/forms/d/e/1FAIpQLSebUff1PF7ij_jpUe4aSJ7iKkuW9LdA3Cz-qzQHkf6SQb9smg/viewform).**
 
 **Il vous faut** un Mac à puce Apple (M1 ou plus récent), avec macOS 14 ou plus récent, et 3 Go libres.
 
