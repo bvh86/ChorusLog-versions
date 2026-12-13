@@ -37,7 +37,7 @@ L'analyse ne modifie pas vos WAV. ChorusLog travaille sur une **copie au format 
 
 ## Obtenir ChorusLog
 
-ChorusLog est en phase d'essai et n'est pas en téléchargement libre. Chaque personne qui participe aux essais reçoit **une copie préparée à son nom**, avec son propre code. Merci de ne pas la transmettre.
+ChorusLog est en phase d'essai et n'est pas en téléchargement libre. Chaque personne qui participe aux essais reçoit **une copie personnalisée** : préparée à son nom, avec son propre code, et réglée à l'installation selon la configuration de son ordinateur. Merci de ne pas la transmettre.
 
 ### [Demander une copie](https://docs.google.com/forms/d/e/1FAIpQLSebUff1PF7ij_jpUe4aSJ7iKkuW9LdA3Cz-qzQHkf6SQb9smg/viewform)
 
