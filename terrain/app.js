@@ -228,6 +228,7 @@ function dessinerGeste() {
   if (pose && !carteGeste) {
     carteGeste = fondDeCarte("carteGeste");
     carteGeste.on("click", (e) => placer(e.latlng));
+    $("#carteGeste").addEventListener("pointerdown", () => { carteGeste.touchee = cours?.id; });  // cadrage laissé à la main
   }
   carteGeste?.invalidateSize();
   if (veille == null || point) rendreGps(); else suivreGps(rendreGps);
@@ -255,13 +256,14 @@ function rendreGps() {
   if (cours.sens !== "pose" || !l) return;
   const ici = [l.lat, l.lon], m = carteGeste;
   if (!m.repere) {
-    m.repere = L.circleMarker(ici, { radius: 9, color: "#fff", weight: 3, fillColor: "#2d6a4f", fillOpacity: 1, interactive: false }).addTo(m);
-    m.cercle = L.circle(ici, { radius: 0, color: "#2d6a4f", weight: 1, fillOpacity: 0.12, interactive: false }).addTo(m);
+    m.cercle = cerclePrecision(ici).addTo(m);
+    m.repere = L.circleMarker(ici, { radius: 6, color: "#fff", weight: 2, fillColor: "#2d6a4f", fillOpacity: 1, interactive: false }).addTo(m)
+      .bindTooltip("", { permanent: true, direction: "bottom", offset: [0, 8], className: "precision" });
   }
   m.repere.setLatLng(ici);
+  m.repere.setTooltipContent(l.precision == null ? "lieu placé à la main" : `± ${l.precision} m`);
   m.cercle.setLatLng(ici).setRadius(l.precision || 0);
-  if (m.vue !== cours.id || !m.getBounds().contains(ici)) m.setView(ici, 17);
-  m.vue = cours.id;
+  if (m.touchee !== cours.id) m.fitBounds(L.latLng(ici).toBounds(2.6 * Math.max(l.precision || 0, 15)), { maxZoom: 18, animate: false });
 }
 
 function dessinerPhoto() {
@@ -393,6 +395,9 @@ function fondDeCarte(id) {
   return m.setView([46.6, 2.4], 5);
 }
 
+/** Le lieu exact est quelque part dans ce cercle. */
+const cerclePrecision = (ici, rayon = 0) => L.circle(ici, { radius: rayon, color: "#1d6fd8", weight: 2, fillOpacity: 0.15, interactive: false });
+
 let cartePoses = null;
 
 function ouvrirCarte() {
@@ -401,8 +406,9 @@ function ouvrirCarte() {
   cartePoses?.remove();
   const m = cartePoses = fondDeCarte("cartePoses");
   for (const p of placees) {
+    if (p.pose.precision) cerclePrecision([p.pose.lat, p.pose.lon], p.pose.precision).addTo(m);
     L.circleMarker([p.pose.lat, p.pose.lon], { radius: 10, color: "#fff", weight: 3, fillColor: "#2d6a4f", fillOpacity: 1 }).addTo(m)
-      .bindTooltip(h("span", {}, nomDe(p)), { permanent: true, direction: "top", offset: [0, -9] }).on("click", () => { arreterGps(); ouvrirFiche(p); });
+      .bindTooltip(h("span", {}, `${nomDe(p)}${p.pose.precision ? ` · ± ${p.pose.precision} m` : ""}`), { permanent: true, direction: "top", offset: [0, -9] }).on("click", () => { arreterGps(); ouvrirFiche(p); });
   }
   m.fitBounds(placees.map((p) => [p.pose.lat, p.pose.lon]), { padding: [50, 50], maxZoom: 16 });
   $("#etatCarte").textContent = navigator.onLine ? "" : "Hors réseau : repères sans fond de carte.";
@@ -412,7 +418,7 @@ function ouvrirCarte() {
     moi ||= L.circleMarker([point.lat, point.lon], { radius: 7, color: "#fff", weight: 2, fillColor: "#1d6fd8", fillOpacity: 1, interactive: false }).addTo(m);
     moi.setLatLng([point.lat, point.lon]);
     const proche = placees.map((p) => [distance(point, p.pose), p]).sort((a, b) => a[0] - b[0])[0];
-    $("#etatCarte").textContent = `Point bleu : vous. ${nomDe(proche[1])} est à ${proche[0] < 1000 ? `${Math.round(proche[0])} m` : `${(proche[0] / 1000).toFixed(1).replace(".", ",")} km`}.`;
+    $("#etatCarte").textContent = `Point bleu : vous, à ± ${point.precision} m. ${nomDe(proche[1])} est à ${proche[0] < 1000 ? `${Math.round(proche[0])} m` : `${(proche[0] / 1000).toFixed(1).replace(".", ",")} km`}.`;
     point = null;  // on marche : la dernière position compte, pas la meilleure
   });
 }
