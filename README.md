@@ -43,9 +43,11 @@ ChorusLog est en phase d'essai. Chaque personne qui participe aux essais reçoit
 
 Cinq questions courtes. Vous recevrez une réponse par courriel.
 
-**Vos retours comptent.** L'auteur est à l'écoute des utilisateurs, afin d'améliorer les fonctionnalités de ChorusLog : ce qui vous gêne, ce qui vous manque, ce qui vous est utile.
-
 L'installation demande une connexion internet et quelques minutes, une seule fois. Les mises à jour sont ensuite automatiques : ChorusLog les trouve seul, un clic suffit pour les installer.
+
+## Vos retours d'expérience
+
+L'auteur est à l'écoute des utilisateurs, afin d'améliorer les fonctionnalités de ChorusLog : dites-lui ce qui vous gêne, ce qui vous manque et ce qui vous est utile.
 
 ## <img src="images/apple.svg" height="24" alt=""> ChorusLog pour Mac
 
