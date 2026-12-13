@@ -37,19 +37,19 @@ L'analyse ne modifie pas vos WAV. ChorusLog travaille sur une **copie au format 
 
 ## Obtenir ChorusLog
 
-ChorusLog est en phase d'essai. Le téléchargement est protégé par un code, donné directement aux personnes qui participent aux essais. Merci de ne pas le transmettre.
+ChorusLog est en phase d'essai et n'est pas en téléchargement libre. Chaque personne qui participe aux essais reçoit **une copie préparée à son nom**, avec son propre code. Merci de ne pas la transmettre.
 
 L'installation demande une connexion internet et quelques minutes, une seule fois. Les nouvelles versions sont ensuite proposées dans ChorusLog.
 
 ## <img src="images/apple.svg" height="24" alt=""> ChorusLog pour Mac
 
-**Disponible en essai.**
+**Disponible en essai, sur demande.**
 
 **Il vous faut** un Mac à puce Apple (M1 ou plus récent), avec macOS 14 ou plus récent, et 3 Go libres.
 
-### [Télécharger ChorusLog pour Mac](https://github.com/bvh86/ChorusLog-versions/releases/latest/download/ChorusLog.dmg)
+**Installer votre copie :**
 
-1. Ouvrez `ChorusLog.dmg` et saisissez le code.
+1. Ouvrez le fichier reçu (`ChorusLog pour …dmg`) et saisissez votre code.
 2. Glissez le dossier ChorusLog dans votre dossier Documents.
 3. Dans ce dossier, double-cliquez sur `ChorusLog.command`. macOS refuse de l'ouvrir, car le programme n'est pas enregistré chez Apple.
 4. Ouvrez Réglages Système > Confidentialité et sécurité, descendez tout en bas et cliquez sur « Ouvrir quand même ».
@@ -67,7 +67,7 @@ L'installation demande une connexion internet et quelques minutes, une seule foi
 
 ## <img src="images/windows.svg" height="24" alt=""> ChorusLog pour Windows
 
-**En préparation : pas encore de téléchargement.**
+**En préparation : pas encore disponible.**
 
 **Il vous faudra** Windows 10 ou 11, sur un PC à processeur Intel ou AMD (pas ARM).
 
