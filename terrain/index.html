@@ -16,7 +16,7 @@
 </head>
 <body>
 <main id="accueil">
-  <h1>ChorusLog <span>terrain</span> <small>1.10</small></h1>
+  <h1>ChorusLog <span>terrain</span> <small>1.11</small></h1>
   <p id="installer" class="avis" hidden></p>
   <p id="message" role="status" hidden></p>
   <button id="scanner" class="principal geant" type="button">Scanner l'étiquette</button>
@@ -55,12 +55,14 @@
 </main>
 
 <main id="geste" hidden>
-  <header><p id="sens" class="etiquette"></p><button type="button" data-retour>Annuler</button></header>
+  <p id="sens" class="etiquette"></p>
   <h1 id="appareil"></h1>
   <p id="contexte" class="discret"></p>
+  <p id="enregistree" role="status"></p>
   <p id="gps" class="gps" role="status"></p>
-  <button id="enregistrer" class="principal geant" type="button"></button>
-  <p id="alerte" class="avis" role="alert" hidden></p>
+  <button id="terminer" class="principal geant" type="button">Terminé</button>
+  <button id="annuler" class="secondaire" type="button"></button>
+  <p id="alerte" class="avis attention" role="alert" hidden></p>
   <button id="inverser" class="lien" type="button"></button>
   <div id="zoneCarte">
     <div id="carteGeste" class="plan"></div>
