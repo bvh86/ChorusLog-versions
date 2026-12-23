@@ -7,7 +7,7 @@
 
 const $ = (s) => document.querySelector(s);
 const ECRANS = ["accueil", "scan", "choix", "geste", "fiche", "carte", "transmission"];
-const GPS_FAIBLE = 30;  // m : au-delà, ChorusLog l'écrit dans la note de la pose
+const GPS_PRECIS = 10;  // m : au-delà, la localisation est encore en cours (ChorusLog l'écrit dans la note de la pose)
 const LOIN = 150;  // m entre la pose et sa récupération : bon appareil ?
 const PHOTOS_JOURS = 60;  // les photos d'une pose finie ne sont renvoyées que pendant ce temps (poids du fichier)
 const DOUBLE = "choruslog-terrain.poses";
@@ -142,7 +142,7 @@ async function ouvrirScan() {
   dire("");
   $("#etatScan").textContent = MESSAGE_SCAN;
   montrer("scan");
-  suivreGps(() => {});  // il cherche déjà pendant la visée
+  suivreGps(rendreGps);  // il cherche déjà pendant la visée
   try {
     const nouveau = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: { ideal: "environment" }, width: { ideal: 3840 }, height: { ideal: 2160 } } });
     if (moi !== tour) return nouveau.getTracks().forEach((piste) => piste.stop());
@@ -211,7 +211,7 @@ function ouvrirChoix() {
   $("#connus").replaceChildren(...uniques.map((a) => h("li", {}, h("button", { type: "button", onclick: () => ouvrirGeste({ code: a.code, nom: a.nom }) },
     nomDe(a), poses.some((p) => enPlace(p) && meme(p, a)) && h("small", {}, "sur le terrain")))));
   montrer("choix");
-  if (veille == null) suivreGps(() => {});
+  if (veille == null) suivreGps(rendreGps);
 }
 
 // -- pose ou récupération ---------------------------------------------------------------------------------
@@ -222,7 +222,6 @@ function ouvrirGeste({ code = "", nom = "" }, sens = null, quand = new Date().to
   const ouverte = poses.find((p) => enPlace(p) && meme(p, { code, nom }));
   cours = { id: crypto.randomUUID(), code, nom: nom || parc[code] || "", sens: sens || (ouverte ? "fin" : "pose"), quand, lieu: null, fixe: false, note: "", photo: null, avant: ouverte?.id || null };
   garderBrouillon();
-  if (veille == null) suivreGps(rendreGps);
   dessinerGeste();
 }
 
@@ -250,7 +249,7 @@ function dessinerGeste() {
     $("#carteGeste").addEventListener("pointerdown", () => { carteGeste.touchee = cours?.id; });  // cadrage laissé à la main
   }
   carteGeste?.invalidateSize();
-  if (veille == null || point) rendreGps(); else suivreGps(rendreGps);
+  if (veille == null) suivreGps(rendreGps);  // (page tuée pendant le geste : à relancer)
   rendreGps();
 }
 
@@ -266,11 +265,12 @@ function rendreGps() {
   if (!cours.fixe && point && cours.lieu !== point) { cours.lieu = point; garderBrouillon(); }
   const l = cours.lieu, gps = $("#gps"), ouverte = cours.sens === "fin" ? poses.find((p) => p.id === cours.avant) : null;
   const ecart = l && ouverte && ouverte.pose.lat != null ? distance(l, ouverte.pose) : 0;
-  gps.textContent = !l ? gpsErreur || "Recherche du GPS…"
+  const enCours = !l || l.precision > GPS_PRECIS;  // (lieu placé à la main : précision nulle, donc bon)
+  gps.textContent = !l ? gpsErreur || "Localisation en cours…"
     : ecart > LOIN ? `À ${Math.round(ecart)} m du lieu de la pose : est-ce le bon appareil ?`
-    : l.precision == null ? "Lieu placé sur la carte" : `Position trouvée, à ± ${l.precision} m${l.precision > GPS_FAIBLE ? " : attendez un peu si possible" : ""}`;
-  gps.dataset.etat = !l ? (gpsErreur ? "faible" : "") : ecart > LOIN || l.precision > GPS_FAIBLE ? "faible" : "bon";
-  if (l) $("#alerte").hidden = true;
+    : l.precision == null ? "Lieu placé sur la carte" : `${enCours ? "Localisation en cours…" : "Position trouvée, à"} ± ${l.precision} m`;
+  gps.dataset.etat = !l ? (gpsErreur ? "faible" : "") : ecart > LOIN || enCours ? "faible" : "bon";
+  if (!enCours) $("#alerte").hidden = true;
   $("#reprendreGps").hidden = !cours.fixe;
   if (cours.sens !== "pose" || !l) return;
   const ici = [l.lat, l.lon], m = carteGeste;
@@ -313,9 +313,9 @@ async function recevoirPhoto(fichier) {
 async function enregistrer() {
   const alerte = $("#alerte"), g = cours;
   const avertir = (texte, niveau = "erreur") => { alerte.className = `avis ${niveau}`; alerte.textContent = texte; alerte.hidden = false; alerte.scrollIntoView({ block: "center" }); };
-  if (!g.lieu && g.sens === "pose" && !g.sansLieu) {
-    g.sansLieu = true;
-    return avertir("Pas encore de position. Attendez, touchez la carte, ou appuyez de nouveau pour enregistrer sans lieu.", "attention");
+  if (g.sens === "pose" && !g.averti && (!g.lieu || g.lieu.precision > GPS_PRECIS)) {
+    g.averti = true;  // jamais bloquant : le second appui enregistre avec ce qu'on a
+    return avertir(`Localisation en cours. Attendez ± ${GPS_PRECIS} m ou mieux, touchez la carte, ou appuyez de nouveau pour enregistrer ${g.lieu ? "avec cette position" : "sans lieu"}.`, "attention");
   }
   const geste = { quand: g.quand, lat: g.lieu?.lat ?? null, lon: g.lieu?.lon ?? null, precision: g.lieu?.precision ?? null, note: g.note.trim() };
   const ouverte = poses.find((p) => p.id === g.avant);
